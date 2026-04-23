@@ -1,0 +1,69 @@
+{% load auth_extras %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Школьная библиотека{% endblock %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .available { color: #198754; font-weight: bold; }
+        .borrowed { color: #dc3545; font-weight: bold; }
+        .navbar-brand { font-weight: bold; }
+        .nav-link-custom { transition: all 0.3s; }
+        .nav-link-custom:hover { opacity: 0.8; }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4 shadow-sm">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'library:book_list' %}">Школьная библиотека</a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto align-items-center">
+                    
+                    {% if user.is_authenticated %}
+                        {% if user.is_superuser or user|has_group:"Librarian" %}
+                            <a class="btn btn-success btn-sm me-3" href="{% url 'library:book_add' %}">+ Добавить книгу</a>
+                        {% endif %}
+
+                        <span class="navbar-text text-white me-3">
+                            Привет, <strong>{{ user.username }}</strong>!
+                        </span>
+
+                        <a href="{% url 'library:profile' %}" class="btn btn-outline-light btn-sm me-2">Мои книги</a>
+
+                        <form action="{% url 'library:logout' %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-light btn-sm text-primary fw-bold">Выйти</button>
+                        </form>
+                    {% else %}
+                        <a class="btn btn-outline-light btn-sm me-2" href="{% url 'library:login' %}">Войти</a>
+                        <a class="btn btn-light btn-sm text-primary fw-bold" href="{% url 'library:register' %}">Регистрация</a>
+                    {% endif %}
+                    
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

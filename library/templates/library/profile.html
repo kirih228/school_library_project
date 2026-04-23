@@ -1,0 +1,102 @@
+{% extends 'library/base.html' %}
+
+{% block title %}Личный кабинет — {{ user.username }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 mb-4">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'library:book_list' %}">Главная</a></li>
+                <li class="breadcrumb-item active">Личный кабинет</li>
+            </ol>
+        </nav>
+        <h2 class="display-6">Личный кабинет: <span class="text-primary">{{ user.username }}</span></h2>
+        <p class="text-muted">Здесь отображается история ваших бронирований и книги, которые необходимо вернуть.</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-success text-white py-3">
+                <h5 class="mb-0 fw-bold">Книги у меня на руках</h5>
+            </div>
+            <div class="card-body">
+                {% if active_borrows %}
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Название и автор</th>
+                                    <th>Дата выдачи</th>
+                                    <th>Вернуть до</th>
+                                    <th>Статус</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in active_borrows %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ record.book.title }}</strong><br>
+                                        <small class="text-muted">{{ record.book.author }}</small>
+                                    </td>
+                                    <td>{{ record.borrowed_date|date:"d.m.Y" }}</td>
+                                    <td><span class="text-danger fw-bold">{{ record.due_date|date:"d.m.Y" }}</span></td>
+                                    <td><span class="badge rounded-pill bg-warning text-dark">На руках</span></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center py-4">
+                        <p class="text-muted mb-0">У вас сейчас нет активных книг. Загляните в <a href="{% url 'library:book_list' %}">каталог</a>, чтобы выбрать что-то интересное!</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-primary text-white py-3">
+                <h5 class="mb-0 fw-bold">Мой профиль</h5>
+            </div>
+            <div class="card-body">
+                <p class="mb-1"><strong>Логин:</strong> {{ user.username }}</p>
+                <p class="mb-1"><strong>Email:</strong> {{ user.email|default:"Не указан" }}</p>
+                <p class="mb-0"><strong>Дата регистрации:</strong> {{ user.date_joined|date:"d.m.Y" }}</p>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-secondary text-white py-3">
+                <h5 class="mb-0 fw-bold">История (вернул)</h5>
+            </div>
+            <div class="card-body p-0">
+                <ul class="list-group list-group-flush">
+                    {% for record in history_borrows %}
+                        <li class="list-group-item">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <small class="d-block fw-bold">{{ record.book.title }}</small>
+                                    <small class="text-muted">Вернул: {{ record.returned_date|date:"d.m.Y" }}</small>
+                                </div>
+                                <span class="badge bg-light text-success border">✓</span>
+                            </div>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-center text-muted py-3">История пуста</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card { border-radius: 12px; overflow: hidden; }
+    .table thead th { border-top: none; }
+</style>
+{% endblock %}

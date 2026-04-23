@@ -1,0 +1,41 @@
+{% extends 'library/base.html' %}
+{% load auth_extras %} {% block title %}{{ book.title }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow-sm">
+            <div class="card-header d-flex justify-content-between align-items-center bg-white py-3">
+                <h4 class="mb-0">{{ book.title }}</h4>
+                {% if book.is_available %}
+                    <span class="badge bg-success fs-6">В наличии</span>
+                {% else %}
+                    <span class="badge bg-danger fs-6">Выдана</span>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                <p class="card-text"><strong>Автор:</strong> {{ book.author }}</p>
+                <p class="card-text"><strong>Год издания:</strong> {{ book.year|default:"Не указан" }}</p>
+                <p class="card-text"><strong>Добавлена в базу:</strong> {{ book.created_at|date:"d.m.Y H:i" }}</p>
+
+                <div class="d-flex gap-2 mt-4">
+                    {% if user.is_authenticated %}
+                        {% if user.is_superuser or user|has_group:"Librarian" %}
+                            <a href="{% url 'library:toggle_status' book.pk %}" class="btn btn-warning">
+                                {% if book.is_available %}Выдать книгу{% else %}Вернуть книгу{% endif %}
+                            </a>
+                            <a href="{% url 'library:book_edit' book.pk %}" class="btn btn-primary">Редактировать</a>
+                            <a href="{% url 'library:book_delete' book.pk %}" class="btn btn-danger">Удалить</a>
+
+                        {% elif book.is_available %}
+                            <a href="{% url 'library:book_reserve' book.pk %}" class="btn btn-success">Забронировать</a>
+                        {% endif %}
+                    {% endif %}
+
+                    <a href="{% url 'library:book_list' %}" class="btn btn-outline-secondary ms-auto">← Назад к списку</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
